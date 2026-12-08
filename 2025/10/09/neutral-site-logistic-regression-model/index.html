@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neutral Site Logistic Regression Model | Football through Data</title><link rel="stylesheet" href="../../../../assets/style.css"></head><body><header><div class="wrap head"><a class="brand" href="../../../../index.html">Football through Data</a><nav><a href="../../../../2025-predictions-archive/index.html">Predictions Archive</a><details><summary>Featured Articles</summary><div><a href="../../../08/02/predicting-wins-through-logistic-regression-and-machine-learning/index.html">Predicting Wins in RStudio</a><a href="../../../01/10/narratives-about-tempo/index.html">Narratives About Tempo</a><a href="index.html">Neutral Site Win Predictor in RStudio</a></div></details><details><summary>Ratings</summary><div><a href="../../../../offensive-efficiency-ratings/index.html">Offensive Ratings</a><a href="../../../../defensive-efficiency-ratings/index.html">Defensive Ratings</a></div></details><a href="../../../../archive/index.html">Archive</a></nav></div></header><div class="banner"><div class="wrap"><h1>Neutral Site Logistic Regression Model</h1><small>Published by Sean Tran on OCTOBER 09, 2025</small></div></div><main class="wrap columns"><article><!-- wp:paragraph -->
+<p>This post effectively serves as an addendum to the main article linked <a href="../../../08/02/predicting-wins-through-logistic-regression-and-machine-learning/index.html">here</a>, so it will be much more matter-of-fact. After all, that is basically what this model is — an add-on to the prior model to serve the ~20 games per year that are played on neutral sites (CFP included).</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>This model follows a similar format to the home/away model in that there is a base version and slimmed version. In this case, the slimmed version performs better than the base version. This is what I thought would happen in the home/away model, but given that the inverse is true, I decided to keep both versions for that model. For the sake of consistency, I'll do the same here (though it likely isn't going to do much good).<sup class="fn" data-fn="bffe9f74-6f6b-49c9-a895-348d749c5951"><a href="#bffe9f74-6f6b-49c9-a895-348d749c5951" id="bffe9f74-6f6b-49c9-a895-348d749c5951-link">1</a></sup></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Below are the accuracies for each version of the neutral site model:</p>
+<!-- /wp:paragraph -->
+<!-- wp:table {"className":"is-style-stripes"} -->
+<figure class="wp-block-table is-style-stripes"><table class="has-fixed-layout"><tbody><tr><td class="has-text-align-center" data-align="center"><strong>Base Model</strong></td><td class="has-text-align-center" data-align="center">71.74%</td></tr><tr><td class="has-text-align-center" data-align="center"><strong>Slimmed Model</strong></td><td class="has-text-align-center" data-align="center">76.09%</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Methodology</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>I would argue this is where the real meat of this article is, as opposed to the prior article, where a lot of the interesting points concern constraints and findings. While I assumed that creating this neutral site model would be fairly straightforward, just filtering for neutral site games instead of solely home/away, I ran into an interesting problem.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The issue occurred to me during the design phase of the model. The home/away model uses predictors that are mapped to each team's statistics, labeling these statistics "<code>home_&lt;statistic&gt;</code>" and "<code>away_&lt;statistic&gt;</code>". I was fine with this because I see it as a means of accounting for home field advantage. </p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The home team wins more often than the away team, so when the model is being trained on this large dataset, the home team's statistics would be weighed slightly higher in the model. Meaning, in a vacuum, if both "<code>home_&lt;statistic&gt;</code>" and "<code>away_&lt;statistic&gt;</code>" were equal, the home team would be slightly favored to win because that home-field advantage is essentially baked into the pie. In math terms, any given variable for the home team should have a higher coefficient (in terms of increasing the home team's win probability) than the equivalent variable for the away team.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>This structure presented a huge problem for the neutral site model. A number of the games in the training dataset included conference championships<sup class="fn" data-fn="2556b44e-a344-4dc9-8688-a5d88b240b36"><a href="#2556b44e-a344-4dc9-8688-a5d88b240b36" id="2556b44e-a344-4dc9-8688-a5d88b240b36-link">2</a></sup>, in which the better team is awarded the home designation. This opened the door for some amount of bias toward the home team to be built into the model, via the method described in the paragraph above.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>After some brainstorming and research, I came to the conclusion that I had to create what I'm colloquially calling a "differential data frame". Essentially, I created columns in the data frame that represented the difference between the equivalent home and away statistics. Below is a screenshot of what this looked like:</p>
+<!-- /wp:paragraph -->
+<!-- wp:image {"id":455,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-455" src="../../../../wp-content/uploads/2025/10/image.png"/><figcaption class="wp-element-caption"><em>Snapshot of "differential data frame"</em></figcaption></figure>
+<!-- /wp:image -->
+<!-- wp:paragraph -->
+<p>This made it so the model could not bias toward home/away by combining the statistics for each into one column, so only one coefficient could be calculated for these statistics (as opposed to being systemically higher for the home/away version).</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Besides this, the methodology was almost exactly the same. I used cfbfastR to scrape statistics for each team for a given season, scraped the schedule for that season, joined the statistics onto the schedule data frame, and trained the model.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>One thing I improved upon from the home/away model was properly implementing the for loop to calculate accuracy across 1000 iterations of training/testing data splits. The goal is to calculate summary statistics about the distribution of accuracies. I go into significantly more detail in the prior article, but essentially, I forgot to include a step for retraining the model based on that iteration of the training/testing split. Below is what the for loop looked like in the code for the slimmed version of the neutral site model. I've bolded the code that fixed the issue:</p>
+<!-- /wp:paragraph -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>For Loop</summary><!-- wp:code -->
+<pre class="wp-block-code"><code>iterations = 1000
+
+accuracy_results_1 = data.frame(Iteration = numeric(),
+                                Train_Accuracy = numeric(),
+                                Test_Accuracy = numeric())
+
+for (i in 1:iterations) {
+  
+<em>  # performing split</em>
+  data_split = initial_split(schedule_14_to_24_diff, prop = 0.8)
+  model_training_loop = training(data_split)
+  model_testing_loop = testing(data_split)
+  
+  <em># retraining model - this is where I messed up in the home/away model (forgot to include this part)</em>
+  <strong>slimmed_model_loop = glm(home_result ~
+                             diff_avg_time_of_poss +
+                             diff_fumble_pct + 
+                             diff_first_downs_pg +
+                             diff_third_down_pct +
+                             diff_def_success_rate +
+                             diff_def_pts_per_opp +
+                             diff_def_standard_downs_success_rate +
+                             diff_offense_rating +
+                             diff_defense_rating, data = model_training_loop, family = binomial)</strong>
+  
+ <em> # making predictions and adding into data frames</em>
+  train_predictions_loop = model_training_loop %&gt;%
+    mutate(predicted_win_probability = predict(slimmed_model_loop, newdata=., type = "response"))
+  
+  train_predictions_loop = train_predictions_loop %&gt;%
+    mutate(predicted_win = ifelse(predicted_win_probability &gt;= 0.5, 1, 0))
+  
+  test_predictions_loop = model_testing_loop %&gt;% 
+    mutate(predicted_win_probability = predict(slimmed_model_loop, newdata=., type = "response"))
+  
+  test_predictions_loop = test_predictions_loop %&gt;%
+    mutate(predicted_win = ifelse(predicted_win_probability &gt;= 0.5, 1, 0))
+  
+<em>  # calculating accuracy</em>
+  train_accuracy = mean(train_predictions_loop$predicted_win == train_predictions_loop$home_result) # calculates % of times the two columns match
+  test_accuracy = mean(test_predictions_loop$predicted_win == test_predictions_loop$home_result)
+  
+<em>  # adding into results df</em>
+  accuracy_results_1 = rbind(accuracy_results_1, data.frame(Iteration = i,
+                                                            Train_Accuracy = train_accuracy,
+                                                            Test_Accuracy = test_accuracy))
+}</code></pre>
+<!-- /wp:code --></details>
+<!-- /wp:details -->
+<!-- wp:paragraph -->
+<p>Here are the full testing accuracy statistics, through 1000 iterations, for the base and slimmed versions of the model:</p>
+<!-- /wp:paragraph -->
+<!-- wp:table {"className":"is-style-regular"} -->
+<figure class="wp-block-table is-style-regular"><table class="has-fixed-layout"><tbody><tr><td class="has-text-align-center" data-align="center"><em>Testing Data Accuracy</em></td><td class="has-text-align-center" data-align="center"><strong>Base Model</strong></td><td class="has-text-align-center" data-align="center"><strong>Slimmed Model</strong></td></tr><tr><td class="has-text-align-center" data-align="center">Median</td><td class="has-text-align-center" data-align="center">71.74%</td><td class="has-text-align-center" data-align="center">76.09%</td></tr><tr><td class="has-text-align-center" data-align="center">Standard Deviation</td><td class="has-text-align-center" data-align="center">6.24%</td><td class="has-text-align-center" data-align="center">5.77%</td></tr><tr><td class="has-text-align-center" data-align="center">Interquartile Range</td><td class="has-text-align-center" data-align="center">67.39% - 76.09%</td><td class="has-text-align-center" data-align="center">73.91% - 80.43%</td></tr><tr><td class="has-text-align-center" data-align="center">Range</td><td class="has-text-align-center" data-align="center">52.17% - 93.48%</td><td class="has-text-align-center" data-align="center">56.52% - 93.48%</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+<!-- wp:paragraph -->
+<p>As previously mentioned, it was quite surprising to me that the slimmed version performed better than the base version, considering the inverse is true for the home/away model. I believe this is likely due to the relatively small sample size (228 games) compared to the ~2800 games in the home/away model.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Constraints</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>All of the constraints from the other model apply to this one, but one constraint specific to this model is the previously mentioned small sample size.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The home/away model is trained on all home/away regular season games from 2021 to 2024. This was intentional, as I did not want to include games from the COVID year, nor did I want to stray too far from what I consider to be the current era of college football. It was only 10 years ago that it seemed nobody had an answer for the spread — I wanted to ensure that games from another era were not included in the training data.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>This proved to be an impossible principle to follow when gathering data for the neutral site model. Between 2021 and 2024, only 96 neutral site games were played (excluding the CFP, see footnotes).<sup class="fn" data-fn="cc21cf61-0d6f-4cc2-80a6-880bf96f5e9e"><a href="#cc21cf61-0d6f-4cc2-80a6-880bf96f5e9e" id="cc21cf61-0d6f-4cc2-80a6-880bf96f5e9e-link">3</a></sup> I subsequently decided to scrape all neutral site games from the CFP era (CFP games excluded), leaving me with 228 games of training data. While I consider this enough to build a somewhat robust model, it is only a fraction of the training data used in the home/away model. This is why the ranges of testing data accuracies shown above are so much wider.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Next Steps</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Moving forward, I will be running this model alongside the home/away model in weekly predictions. Most weeks there will be 0 to 1 neutral site games, meaning it could do very well or very poorly throughout the remainder of the season due to simple randomness. Still, this model's performance should be fun to track, particularly during the playoff.</p>
+<!-- /wp:paragraph -->
+<ol class="article-footnotes"><li id="bffe9f74-6f6b-49c9-a895-348d749c5951"><em>There is some inconsistency in how I refer to the base vs. slimmed versions. In the first article, I referred to them as <strong>two distinct models that achieve the same thing</strong>, whereas here, I'm calling them <strong>two versions of the same model</strong>. I feel referring to them as two versions of the same model makes more sense, but I don't feel that editing the old 3,500+ word article to match this naming convention would be worth the return. Sorry for the confusion.</em> <a class="footnote-back" href="#bffe9f74-6f6b-49c9-a895-348d749c5951-link" aria-label="Return to footnote reference">↩</a></li><li id="2556b44e-a344-4dc9-8688-a5d88b240b36"><em>I thought about including CFP games, but given the structure of the data frame, this would have meant manually removing ~450 bowl games for ~30 CFP games over 10 years. If the model performs poorly, this will be something I'll look to in the future to improve performance. </em> <a class="footnote-back" href="#2556b44e-a344-4dc9-8688-a5d88b240b36-link" aria-label="Return to footnote reference">↩</a></li><li id="cc21cf61-0d6f-4cc2-80a6-880bf96f5e9e"><em>Oddly, 2024 had 13 more neutral site games than 2023. </em> <a class="footnote-back" href="#cc21cf61-0d6f-4cc2-80a6-880bf96f5e9e-link" aria-label="Return to footnote reference">↩</a></li></ol><div class="pn"><div>Previous Post<br><a href="../../05/week-6-predictions-results/index.html">Week 6 Predictions &amp; Results</a></div><div>Next Post<br><a href="../week-7-predictions/index.html">Week 7 Predictions</a></div></div></article><aside><form class="search" action="../../../../search/index.html"><input name="q" aria-label="Search" placeholder="Search..." required></form><section class="recent"><b>RECENT POSTS</b><p><a href="../../../../2026/01/19/playoff-championship-prediction/index.html">Playoff Championship Prediction</a></p><p><a href="../../../../2026/01/08/playoff-semifinals-predictions/index.html">Playoff Semifinals Predictions</a></p><p><a href="../../../12/31/playoff-quarterfinals-predictions/index.html">Playoff Quarterfinals Predictions</a></p><p><a href="../../../12/15/playoff-round-1-bowl-predictions/index.html">Playoff Round 1 &amp; Bowl Predictions</a></p><p><a href="../../../11/13/week-12-predictions/index.html">Week 12 Predictions</a></p></section></aside></main><footer><div class="wrap"><a class="brand" href="../../../../index.html">Football through Data</a><hr><div class="foot"><section><h3>ABOUT</h3><small>Exploring the intersection of my passions for college football and data analytics.</small></section><section><h3>CONTACT INFORMATION</h3><a href="https://linkedin.com/in/sean-nl-tran">▣ LinkedIn</a><br><a href="mailto:seantran6@gmail.com">✉ Mail</a></section></div></div></footer></body></html>

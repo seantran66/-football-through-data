@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Predicting Wins through Logistic Regression and Machine Learning | Football through Data</title><link rel="stylesheet" href="../../../../assets/style.css"></head><body><header><div class="wrap head"><a class="brand" href="../../../../index.html">Football through Data</a><nav><a href="../../../../2025-predictions-archive/index.html">Predictions Archive</a><details><summary>Featured Articles</summary><div><a href="index.html">Predicting Wins in RStudio</a><a href="../../../01/10/narratives-about-tempo/index.html">Narratives About Tempo</a><a href="../../../10/09/neutral-site-logistic-regression-model/index.html">Neutral Site Win Predictor in RStudio</a></div></details><details><summary>Ratings</summary><div><a href="../../../../offensive-efficiency-ratings/index.html">Offensive Ratings</a><a href="../../../../defensive-efficiency-ratings/index.html">Defensive Ratings</a></div></details><a href="../../../../archive/index.html">Archive</a></nav></div></header><div class="banner"><div class="wrap"><h1>Predicting Wins through Logistic Regression and Machine Learning</h1><small>Published by Sean Tran on AUGUST 02, 2025</small></div></div><main class="wrap columns"><article><figure class="article-feature"><img src="../../../../wp-content/uploads/2025/08/feature-photo-avg-win-probability-scatter-plot.png" alt="feature photo avg win probability scatter plot"></figure><!-- wp:paragraph -->
+<p>I've always been fascinated with advanced analytics in sports. Leveraging the mountains of data that are collected to unlock new perspectives and influence decision-making has heavily shaped every sport in the last few decades. While advanced analytics is no silver bullet, it plays a very important role in the decision-making process and should always be considered when evaluating options. This fascination has naturally led to curiosity about metrics such as SP+, ESPN's FPI, the Expected-Points-Added statistic — basically any interesting metric I've come across.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Subsequently, this interest led to me developing my own rudimentary models to predict college football single-game outcomes. I developed two models, both using logistic regression, trained on single-game regular season data pulled from the last four seasons (Fall 2021 - Fall 2024). At a high level, model A is the base model, using nearly every variable in the dataset as a predictor. Model B is the slimmed model, which used an algorithm to remove insignificant predictors — leaving just 12. There isn't necessarily an advantage to either method, though models with fewer predictors tend to be less prone to overfitting.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>After testing, both models were able to predict game outcomes with an accuracy over 75%:</p>
+<!-- /wp:paragraph -->
+<!-- wp:columns -->
+<div class="wp-block-columns"><!-- wp:column {"width":"100%"} -->
+<div class="wp-block-column" style="flex-basis:100%"><!-- wp:table {"className":"is-style-stripes"} -->
+<figure class="wp-block-table is-style-stripes"><table class="has-fixed-layout"><tbody><tr><td class="has-text-align-center" data-align="center"><strong>Base Model</strong></td><td class="has-text-align-center" data-align="center">78.53%</td></tr><tr><td class="has-text-align-center" data-align="center"><strong>Slimmed Model</strong></td><td class="has-text-align-center" data-align="center">77.84%</td></tr></tbody></table></figure>
+<!-- /wp:table --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+<!-- wp:paragraph -->
+<p>Information on how these accuracies were calculated can found in the section below.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Methodology</h2>
+<!-- /wp:heading -->
+<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-group"><!-- wp:paragraph -->
+<p><em>If you're more interested in my findings than the technical aspects, continue to the next section</em>.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>This model was built using the logistic regression machine learning algorithm in RStudio, with heavy usage of the <a href="https://rsample.tidymodels.org/">rsample</a> package for training/testing data splits. Other packages I used frequently are <a href="https://cfbfastr.sportsdataverse.org/index.html">cfbfastR</a> and <a href="https://dplyr.tidyverse.org/">dplyr</a>.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Regarding cfbfastR, this package has been extremely helpful and makes it easy to scrape tons of up-to-date college football data. Carrying out this passion project would not have been possible without it and I highly, highly recommend it to anybody looking to get into sports analytics. Using cfbfastR, I was able to scrape all regular season games between FBS schools<sup class="fn" data-fn="99929c1c-6fe7-4470-8ce4-ac967e2bcb80"><a href="#99929c1c-6fe7-4470-8ce4-ac967e2bcb80" id="99929c1c-6fe7-4470-8ce4-ac967e2bcb80-link">1</a></sup> from 2021 to 2024. This contained single-game information; things like the box score, team statistics, crowd size, and so on. Additionally, I filtered out neutral site games, as I wanted to keep the data as uniform as possible.<sup class="fn" data-fn="5d6856d3-6396-4e8f-b1d4-8ee3a018d526"><a href="#5d6856d3-6396-4e8f-b1d4-8ee3a018d526" id="5d6856d3-6396-4e8f-b1d4-8ee3a018d526-link">2</a></sup></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><em>As of October 9th, 2025, the Neutral Site Model has been created and can be read about <a href="../../../10/09/neutral-site-logistic-regression-model/index.html">here</a></em>.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Next, I scraped all of the season statistics<sup class="fn" data-fn="62adf91e-6ba9-4dcd-ae07-19ff80e5e631"><a href="#62adf91e-6ba9-4dcd-ae07-19ff80e5e631" id="62adf91e-6ba9-4dcd-ae07-19ff80e5e631-link">3</a></sup> for each school and performed a left join on the data frame containing regular season games. Determining the structure for this combined data frame took a lot of thinking and researching different methods, but I ultimately decided on having both home team and away team statistics within one row. These were designated accordingly:</p>
+<!-- /wp:paragraph -->
+<!-- wp:image {"id":330,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-330" src="../../../../wp-content/uploads/2025/07/games-df-screenshot-1.png"/><figcaption class="wp-element-caption"><em>Notice that both home and away schools are contained within one row. The data frame is structured at the game level</em></figcaption></figure>
+<!-- /wp:image -->
+<!-- wp:image {"id":327,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-327" src="../../../../wp-content/uploads/2025/07/home-stats-df-screenshot.png"/><figcaption class="wp-element-caption"><em>Home team statistics</em></figcaption></figure>
+<!-- /wp:image -->
+<!-- wp:image {"id":326,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img alt="" class="wp-image-326" src="../../../../wp-content/uploads/2025/07/away-stats-df-screenshot-e1751611724863.png"/><figcaption class="wp-element-caption"><em>Away team statistics</em></figcaption></figure>
+<!-- /wp:image --></div>
+<!-- /wp:group -->
+<!-- wp:paragraph -->
+<p>After some cleaning and calculation of specific statistics I wanted to include<sup class="fn" data-fn="a491e98d-bc21-4522-a4ac-3519c58d9c0e"><a href="#a491e98d-bc21-4522-a4ac-3519c58d9c0e" id="a491e98d-bc21-4522-a4ac-3519c58d9c0e-link">4</a></sup>, I started to build the model. The first step involved splitting the data into a training set and a testing set. This allowed me to gauge how accurate the models will be when working with unseen data.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>In my first model, I included 43 predictors (variables) — nearly every single metric in the combined data frame. I actually included all ~60 of them to start, but received a warning message that "fitted probabilities numerically 0 or 1 occurred", suggesting multicollinearity or overfitting (or both). I removed predictors that had extremely low p-values; things like home/away offensive plays per game, drives per game, yards per kick return, and so on. That left me with the 43-variable model that I used as my "total" or "base" model.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>After blueprinting the base model, I trained it on the training set to determine predictor coefficients and overall accuracy — which will be discussed in the following section.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>From there, I decided to run a stepwise regression to slim down the model. While it was good to have a base model to work with, I wanted to see if I could remove predictors in order to increase accuracy, along with potentially decreasing overfitting. For those unfamiliar with stepwise regression, it essentially removes predictors that are determined insignificant through an algorithm.<sup class="fn" data-fn="268731d7-beb5-4b31-8ad0-bde2a9ffb5ae"><a href="#268731d7-beb5-4b31-8ad0-bde2a9ffb5ae" id="268731d7-beb5-4b31-8ad0-bde2a9ffb5ae-link">5</a></sup> The subsequent stepwise model contained 12 predictors. If you're uninterested in my ramblings on the nuances of stepwise regression, skip the next two paragraphs:</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>It is important to note that the <strong>final</strong> stepwise regression model (the model that will be used for upcoming season, not the model that was used to estimate accuracy), trained on the entire dataset (as opposed to being trained on a training/testing split), was slimmed down to 11 predictors. While it should perform similarly to the stepwise regression model that had 12 predictors, it is difficult for me to say with absolute certainty.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The reason that the stepwise model used for estimating accuracy and the final stepwise model have a different number of variables is that the stepwise regression function removes non-essential predictors <strong>based on the data that the model is trained on</strong>. I only created the first stepwise model as a means of gauging accuracy — it's not the final model that will be used to predict upcoming games.<sup class="fn" data-fn="bf4efa5c-2781-4cf2-8af1-df603fbdcb53"><a href="#bf4efa5c-2781-4cf2-8af1-df603fbdcb53" id="bf4efa5c-2781-4cf2-8af1-df603fbdcb53-link">6</a></sup> </p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Additionally, I want to note that the stepwise regression was done in both directions, not solely forward or backward.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Concerning the models that will be used throughout the upcoming season, I considered adding 2025 games to the training data at the conclusion of each week. However, I decided against this, as I didn't want to be constantly retraining and jeopardizing having consistent predictors for the stepwise model.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>As for calculating accuracy, I wrote utilized a for loop that performed the following actions 10,000 times, for both the base model and slimmed stepwise model:</p>
+<!-- /wp:paragraph -->
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Split the master data frame (containing all games from 2021 to 2024) into testing and training data sets</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Created a new data frame for both training and testing data sets, in both of which I:<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Created a new column named <strong>"predicted_win_probability"</strong> that ran the model and recorded the home team's win probability</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Created a new column named <strong>"predicted_win"</strong> that utilized an if-else statement to determine if the model had predicted a win or loss for the home team. This column was a binary 0/1</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Calculated training and testing accuracy by recording the percentage of matches in columns <strong>"predicted_win"</strong> and <strong>"home_result"</strong>. These percentages were assigned to variables <strong>train_accuracy</strong> and <strong>test_accuracy</strong></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list --></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Added the <strong>iteration</strong>, <strong>train_accuracy</strong>, and <strong>test_accuracy</strong> values into a previously created data frame using rbind()</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+<!-- wp:paragraph -->
+<p>For an example of one of the loops I wrote, see below:</p>
+<!-- /wp:paragraph -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>For Loop</summary><!-- wp:code -->
+<pre class="wp-block-code"><code>iterations = 1000
+
+accuracy_results_1 = data.frame(Iteration = numeric(),
+                              Train_Accuracy = numeric(),
+                              Test_Accuracy = numeric())
+
+for (i in 1:iterations) {
+  
+  <em># performing split</em>
+  data_split = initial_split(schedule_21_to_24, prop = 0.8)
+  model_training_loop = training(data_split)
+  model_testing_loop = testing(data_split)
+  
+<em>  # making predictions and adding into data frames</em>
+  train_predictions_loop = model_training_loop %&gt;%
+    mutate(predicted_win_probability = predict(total_model_1.0, newdata=., type = "response"))
+  
+  train_predictions_loop = train_predictions_loop %&gt;%
+    mutate(predicted_win = ifelse(predicted_win_probability &gt;= 0.5, 1, 0))
+  
+  test_predictions_loop = model_testing_loop %&gt;% 
+    mutate(predicted_win_probability = predict(total_model_1.0, newdata=., type = "response"))
+  
+  test_predictions_loop = test_predictions_loop %&gt;%
+    mutate(predicted_win = ifelse(predicted_win_probability &gt;= 0.5, 1, 0))
+  
+  <em># calculating accuracy</em>
+  train_accuracy = mean(train_predictions_loop$predicted_win == train_predictions_loop$home_result) <em># calculates % of times the two columns match</em>
+  test_accuracy = mean(test_predictions_loop$predicted_win == test_predictions_loop$home_result)
+  
+  <em># adding into results df</em>
+  accuracy_results_1 = rbind(accuracy_results_1, data.frame(Iteration = i,                                                        Train_Accuracy = train_accuracy,                                                       Test_Accuracy = test_accuracy))
+}</code></pre>
+<!-- /wp:code --></details>
+<!-- /wp:details -->
+<!-- wp:paragraph -->
+<p>Extremely late in the process (just a handful of days before publishing), I realized I had forgotten a key step in this for loop: retraining the model with each iteration. I was effectively re-splitting the training and testing data repeatedly, without actually applying it to the model. As a result, the model would sometimes have lots of its training data overlap with the testing data, and vice versa. This caused a much wider range of accuracies than there would have been had I included the retraining step in the loop.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>My goal, had I included this step, was to calculate the accuracy distribution across 10,000 training/testing data splits, with the model being retrained 10,000 times. This would have allowed me to hone in on a median accuracy that eliminated both very "lucky" and very "unlucky" splits that caused accuracy in a single instance of the model to skew one way or another.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>As I wrote it, the for loop assesses how well the model, trained on a fixed set of data, holds up to different resamples. This is great for testing things like overfitting for this specific model and its training data. Unfortunately, not as relevant for this case as the previously described method would have been. </p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>I spent quite some time considering whether or not I should redo these for loops to better fit my use-case. issue was that these for loops were written over three months ago. While I don't believe this slight change in the for loop would compromise my work done after running it, I would still be forced to reevaluate dozens of hours of work. </p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Ultimately, I decided to leave it as is, given the purpose for the for loop was solely to get an <em>estimate </em>of how accurate both models would fare in a real-world context; a figure I will actually be able to calculate as the upcoming season plays out. Additionally, while the distribution of accuracies is certainly not reliable under this method — the range in accuracies is far inflated as previously mentioned — the median accuracy would have likely been the same, within 1-2%.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Constraints</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>The typical constraints that apply to any statistic model are present here. Football is a random game. Every season, game, drive, and play contains some inherent level of luck. The ball may bounce favorably for one team, the wind may blow in a certain direction, the officiating crew may make a certain call. While we like to see football as a game of absolutes ("You are what your record says you are." - Bill Parcells), this is certainly not the case. Rather than seeing game outcomes as a binary statement that determines if Team A is better than Team B, I find it much more useful to think in terms of sample sizes and probabilities. Sure, Team A may have beaten Team B, but Team A only had a 30% chance of beating Team B at all (assume this is true for the sake of discussion). It just so happened that, due to random factors that include those outlined above, Team A happened to win this single game. We see this all the time in college football.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>One of the most eye-opening statistics I've seen, a statistic which actually got me interested in advanced analytics, is Parker Fleming's (<a href="https://x.com/statsowar">@statsowar</a>) weekly aggregation of Net Success Rates. After enduring a brutal watch for my Longhorns @ Texas Tech in 2022, I came away from the game feeling like we had won down-to-down, but we somehow still lost (largely thanks to Tech completing 6 of 8 fourth-down attempts). <a href="https://x.com/statsowar/status/1574048176486551552/photo/1">This tweet</a> captured why it felt that way:</p>
+<!-- /wp:paragraph -->
+<!-- wp:image {"id":351,"sizeSlug":"large"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-351" src="../../../../wp-content/uploads/2025/08/fdgky0muoaaus9y.jpg"/></figure>
+<!-- /wp:image -->
+<!-- wp:paragraph -->
+<p>Texas Tech was less successful down-to-down, but a handful of plays shifted that game in their favor. This is not to say that their win was lucky by any means — it's quite common in close football games to have only a few plays determine the outcome. Rather, it's to emphasize this fact that only a handful of plays can influence a game, and therefore, a season. With any small sample size, randomness can be present, and that's exactly what people who view sports through an analytical lens are talking about when referring to luck.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Further, this demonstrates that advanced analytics are only one tool in a vast toolkit with which you can evaluate football. No model will ever be able to accurately and consistently predict whether a player is hungover, whether the sun will hit a receiver's eyes, and so on. Games are played as single instances, so the probabilities that any model produces don't have the requisite sample size to properly bear out (if the probabilities are even accurate to begin with). Again, football is full of small sample sizes at multiple units of measurement (games per season, drives per game, fourth-down attempts, etc.), which contributes to the randomness and upsets that we all love the sport for.<sup class="fn" data-fn="c7bb3958-55b2-4bab-96f1-f661081fe950"><a href="#c7bb3958-55b2-4bab-96f1-f661081fe950" id="c7bb3958-55b2-4bab-96f1-f661081fe950-link">7</a></sup></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The constraint that is most specific to my model stems from the fact that the model was retroactively trained on an <strong>entire season's worth of data</strong>. This means that when trying to predict a game in Week 2 of 2022, the model was provided the end of season statistics for both teams. This gave the model a much better chance of accurately predicting early season upsets, when in reality, as the season played out, it was clear that the "underdog" was actually a much higher quality team.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>For example, in Week 3 of 2022, <a href="https://www.espn.com/college-football/game/_/gameId/401403989/byu-oregon">#25 Oregon (1-1) was hosting #12 BYU (2-0)</a>. Oregon beat BYU 41-20 and would go on to have a strong season (10-3), while BYU would have a decent, but not noteworthy season as a G5 independent (8-5). However, at the time, this was considered a close matchup, with Oregon only being favored by 3.5 points. Given that home-field advantage is often regarded as worth 3 points when calculating the spread, Vegas was essentially saying that Oregon was only 0.5 points better than BYU on a neutral field. Obviously, we saw this to be untrue as the season went on.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>However, my slimmed model predicted a 96.1% probability that Oregon would win that game. This clearly runs counter to what Vegas thought at the time. This is because my model was given both teams' season-end data, when it was clear that Oregon was the vastly superior team. Taking a step back, this means that my model's preliminary accuracy rate is somewhat inflated at ~78%.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>However, this shouldn't be an issue moving forward, as games will be predicted in real-time, and season statistics will update week-to-week. However, this will inevitably result in a decrease in accuracy. Realistically, I hope for my model to sit around 67% accurate in predicting games as the upcoming season plays out.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interesting Findings</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Now that I've described my model and its intricacies, we can discuss the interesting stuff. Not only does the model predict a handful of upsets in the testing data, but it also provides perspective on some of the most unlikely upsets and what I've dubbed "nail-biter games".<sup class="fn" data-fn="7e5e8a2d-3085-4fc8-b60c-d46b000db8ba"><a href="#7e5e8a2d-3085-4fc8-b60c-d46b000db8ba" id="7e5e8a2d-3085-4fc8-b60c-d46b000db8ba-link">8</a></sup></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>It should be noted that the testing data only includes 573 games of the 2861 that occurred within the aforementioned criteria from 2021 to 2024, adhering to the 80/20 split between training and testing data. These were picked at random, so some notable games may not be present. <strong>It should also be noted that these findings come from the slimmed model, as opposed to the base model.</strong></p>
+<!-- /wp:paragraph -->
+<!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Upsets Predicted</h4>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>I'll start with upsets that my model predicted to occur. Again, these must be taken with a caveat, since these predictions didn't occur in real-time, but only after the season concluded. I've decided to only include upsets that occurred in Week 8 or later in an attempt to mitigate this issue. </p>
+<!-- /wp:paragraph -->
+<!-- wp:table {"align":"wide","className":"is-style-regular"} -->
+<figure class="wp-block-table alignwide is-style-regular"><table class="has-fixed-layout"><tbody><tr><td class="has-text-align-center" data-align="center"><strong>Season, Week</strong></td><td class="has-text-align-center" data-align="center"><strong>Home Team</strong></td><td class="has-text-align-center" data-align="center"><strong>Away Team</strong></td><td class="has-text-align-center" data-align="center"><strong>Predicted Win Probability</strong></td><td class="has-text-align-center" data-align="center"><em>Interesting Notes</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401309901/oregon-utah">2021, Week 12</a></td><td class="has-text-align-center" data-align="center">#23 Utah (7-3): 38</td><td class="has-text-align-center" data-align="center">#3 Oregon (9-1): 7</td><td class="has-text-align-center" data-align="center">82.7%, Utah</td><td class="has-text-align-center" data-align="center"><em>Utah converted 11/14 third downs</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/matchup/_/gameId/401404047">2022, Week 13</a></td><td class="has-text-align-center" data-align="center">#21 Oregon State (8-3): 38</td><td class="has-text-align-center" data-align="center">#9 Oregon (9-2): 34</td><td class="has-text-align-center" data-align="center">58.1%, Oregon State</td><td class="has-text-align-center" data-align="center"><em>Oregon State completed 6/13 passes for 60 yards and 2 INT; QBR of 10.4</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401628414/georgia-ole-miss">2024, Week 11</a></td><td class="has-text-align-center" data-align="center">#16 Ole Miss (7-2): 28</td><td class="has-text-align-center" data-align="center">#3 Georgia (7-1): 10</td><td class="has-text-align-center" data-align="center">62.8%, Ole Miss</td><td class="has-text-align-center" data-align="center"><em>Ole Miss outgained Georgia by 152 yards</em></td></tr></tbody></table></figure>
+<!-- /wp:table -->
+<!-- wp:paragraph {"placeholder":"Type / to add a hidden block"} -->
+<p></p>
+<!-- /wp:paragraph -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>Having trouble viewing the table?</summary><!-- wp:image {"id":375,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-375" src="../../../../wp-content/uploads/2025/08/table-alt-view-1-8-3-2025.png"/></figure>
+<!-- /wp:image --></details>
+<!-- /wp:details -->
+<!-- wp:paragraph -->
+<p>While it's difficult to form any substantive conclusions about what these upsets have in common due to the small sample size (I can't hammer this point enough), it is interesting that all of the underdogs won the turnover battle<strong> if you include turnovers on downs</strong>.<sup class="fn" data-fn="25cf884c-3bdf-4977-a863-b02ea6744cf4"><a href="#25cf884c-3bdf-4977-a863-b02ea6744cf4" id="25cf884c-3bdf-4977-a863-b02ea6744cf4-link">9</a></sup></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>On a random note, while I couldn't fit it all into the notes column, that Oregon State vs. Oregon game has one of the weirdest box scores I've ever seen. Oregon won in nearly every statistic, but the game was decided on fourth downs:</p>
+<!-- /wp:paragraph -->
+<!-- wp:image {"id":285,"sizeSlug":"large","linkDestination":"none","align":"center"} -->
+<figure class="wp-block-image aligncenter size-large"><img alt="" class="wp-image-285" src="../../../../wp-content/uploads/2025/06/fun-stat.png"/></figure>
+<!-- /wp:image -->
+<!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Biggest Upsets According to Model</h4>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>Here are some of the biggest upsets from the model's perspective; games that absolutely should not have had the outcome they did. These games were also only selected if they were in Week 8 or later of their respective seasons.</p>
+<!-- /wp:paragraph -->
+<!-- wp:table {"align":"wide"} -->
+<figure class="wp-block-table alignwide"><table class="has-fixed-layout"><tbody><tr><td class="has-text-align-center" data-align="center"><strong>Season, Week</strong></td><td class="has-text-align-center" data-align="center"><strong>Home Team</strong></td><td class="has-text-align-center" data-align="center"><strong> Away Team</strong></td><td class="has-text-align-center" data-align="center"><strong>Predicted Win Probability</strong></td><td class="has-text-align-center" data-align="center"><em>Interesting Notes</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401287936/baylor-tcu">2021, Week 10</a></td><td class="has-text-align-center" data-align="center">TCU (3-5): 30</td><td class="has-text-align-center" data-align="center">#12 Baylor (7-1): 28</td><td class="has-text-align-center" data-align="center">16.3%, TCU</td><td class="has-text-align-center" data-align="center"><em>TCU passed for 468 yards; Baylor only allowed &gt;300 yards passing one other time all season</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/matchup/_/gameId/401287941">2021, Week 11</a></td><td class="has-text-align-center" data-align="center">Texas (4-5): 56</td><td class="has-text-align-center" data-align="center">Kansas (1-8): 57</td><td class="has-text-align-center" data-align="center">3.7%, Kansas</td><td class="has-text-align-center" data-align="center"><em>Kansas won the turnover battle 4-0</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401628433/alabama-oklahoma">2024, Week 13</a></td><td class="has-text-align-center" data-align="center">Oklahoma (5-5): 24</td><td class="has-text-align-center" data-align="center">#7 Alabama (8-2): 3</td><td class="has-text-align-center" data-align="center">19.5%, Oklahoma</td><td class="has-text-align-center" data-align="center"><em>Oklahoma had 68 passing yards</em></td></tr></tbody></table></figure>
+<!-- /wp:table -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>Alternative Table View</summary><!-- wp:image {"id":377,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-377" src="../../../../wp-content/uploads/2025/08/image-1.png"/></figure>
+<!-- /wp:image -->
+<!-- wp:paragraph {"placeholder":"Type / to add a hidden block"} -->
+<p></p>
+<!-- /wp:paragraph --></details>
+<!-- /wp:details -->
+<!-- wp:paragraph -->
+<p>There were a number of other upsets with win probabilities in 30-40% range, but I only included the extremes. Within the 573 game sample, there were very few instances where the model predicted an extremely low probability of a win (&lt;5%), with the win actually occurring.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Again, it is interesting that the underdog won the turnover battle in each game — similar to the prior table. It's very possible that this becomes a trend as the upcoming season plays out. However, the similarities between the games largely end there. For example, TCU outgained Baylor by over 150 yards, while Texas did the same to Kansas in a loss.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading {"level":4} -->
+<h4 class="wp-block-heading">Biggest Nail-Biters</h4>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>This is one of my favorite uses of the model. Since the model evaluates teams using their season-end statistics, we get a clear picture of the quality of each team. Regardless of when a game is played, we can determine if a team played up or down to its competition, based on the team's quality (based on their entire body of work). Because of this, I'm able to evaluate games from all weeks of the season without compromising the results, not just after a certain week.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>For reference, I define a "nail-biter" as a game in which a high quality team narrowly escapes an upset. More specifically, I used the criteria of the better team having a ≥ 80% chance of winning paired with a single-digit margin of victory.</p>
+<!-- /wp:paragraph -->
+<!-- wp:table {"align":"wide"} -->
+<figure class="wp-block-table alignwide"><table class="has-fixed-layout"><tbody><tr><td class="has-text-align-center" data-align="center"><strong>Season, Week</strong></td><td class="has-text-align-center" data-align="center"><strong>Home Team</strong></td><td class="has-text-align-center" data-align="center"><strong>Away Team</strong></td><td class="has-text-align-center" data-align="center"><strong>Predicted Win Probability</strong></td><td class="has-text-align-center" data-align="center"><em>Interesting Notes</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401282705/toledo-notre-dame">2021, Week 2</a></td><td class="has-text-align-center" data-align="center">#8 Notre Dame (1-0): 32</td><td class="has-text-align-center" data-align="center">Toledo (1-0): 29</td><td class="has-text-align-center" data-align="center">88.0%, Notre Dame</td><td class="has-text-align-center" data-align="center"><em>Toledo won the turnover battle 3-1</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401520258/arkansas-lsu">2022, Week 4</a></td><td class="has-text-align-center" data-align="center">#12 LSU (2-1): 34</td><td class="has-text-align-center" data-align="center">Arkansas (2-1): 31</td><td class="has-text-align-center" data-align="center">90.7%, LSU</td><td class="has-text-align-center" data-align="center"><em>Arkansas possessed the ball for almost 9 more minutes than LSU</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/matchup/_/gameId/401404078">2022, Week 4</a></td><td class="has-text-align-center" data-align="center">SMU (2-1): 34</td><td class="has-text-align-center" data-align="center">TCU (2-0): 42</td><td class="has-text-align-center" data-align="center">90.0%, TCU</td><td class="has-text-align-center" data-align="center"><em>SMU went 4/4 on fourth-down attempts</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/matchup/_/gameId/401404089">2022, Week 6</a></td><td class="has-text-align-center" data-align="center">#19 Kansas (5-0): 31</td><td class="has-text-align-center" data-align="center">#17 TCU (4-0): 38</td><td class="has-text-align-center" data-align="center">80.0%, TCU</td><td class="has-text-align-center" data-align="center"><em>Kansas outgained TCU 540-452, but went 1/3 on fourth-down attempts</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://remotedesktop.google.com/access/session/03c67612-a793-9103-63a5-721b2c275a72">2023, Week 10</a></td><td class="has-text-align-center" data-align="center">#7 Texas (7-1): 33</td><td class="has-text-align-center" data-align="center">#23 Kansas St (6-2): 30</td><td class="has-text-align-center" data-align="center">80.8%, Texas</td><td class="has-text-align-center" data-align="center"><em>Both teams combined for 4/28 on third-down attempts</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/game/_/gameId/401520427/alabama-auburn">2023, Week 13</a></td><td class="has-text-align-center" data-align="center">Auburn (6-5): 24</td><td class="has-text-align-center" data-align="center">#8 Alabama (10-1): 27</td><td class="has-text-align-center" data-align="center">88.1%, Alabama</td><td class="has-text-align-center" data-align="center"><em>Auburn lost the turnover battle 3-0 and was outgained by 114 yards</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/matchup/_/gameId/401628511">2024, Week 7</a></td><td class="has-text-align-center" data-align="center">#23 Illinois (4-1): 50</td><td class="has-text-align-center" data-align="center">Purdue (1-4): 49</td><td class="has-text-align-center" data-align="center">94.9%, Illinois</td><td class="has-text-align-center" data-align="center"><em>Purdue almost doubled their season YPG (536)</em></td></tr><tr><td class="has-text-align-center" data-align="center"><a href="https://www.espn.com/college-football/matchup/_/gameId/401628559">2024, Week 13</a></td><td class="has-text-align-center" data-align="center">Minnesota (6-4): 25</td><td class="has-text-align-center" data-align="center">#4 Penn State (9-1): 26</td><td class="has-text-align-center" data-align="center">82.7%, Penn State</td><td class="has-text-align-center" data-align="center"><em>Minnesota possessed the ball for 34 minutes despite losing the turnover battle 2-0</em></td></tr></tbody></table></figure>
+<!-- /wp:table -->
+<!-- wp:details -->
+<details class="wp-block-details"><summary>Alternative Table View</summary><!-- wp:image {"id":378,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-378" src="../../../../wp-content/uploads/2025/08/image-2.png"/></figure>
+<!-- /wp:image -->
+<!-- wp:paragraph {"placeholder":"Type / to add a hidden block"} -->
+<p></p>
+<!-- /wp:paragraph --></details>
+<!-- /wp:details -->
+<!-- wp:paragraph -->
+<p>These results don't necessarily indicate anything in the aggregate, as these games were close for a variety of reasons (one team playing up, another team playing down, turnovers, fourth downs, etc.), but it does suggest that these teams experienced at least some amount of good fortune. When evaluating an entire season (as opposed to just testing data), you can begin to evaluate if a team truly got lucky repeatedly and their record may suggest that they were better than in reality. For example, it is interesting that 2022 TCU is listed here twice, despite this dataset only containing 14 games from 2022 that fit the criteria.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Moving forward, this is something I plan to do at the end of each season — in essence, retraining the model on the season-end data and recalculating all game probabilities.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>As previously mentioned, I plan to run both the base and the slimmed models throughout the 2025 season to determine which is actually more effective at predicting outcomes when working with completely unseen data. While these models are far from perfect, I'm extremely excited to observe their accuracies as the 2025 season plays out. Starting in Week 4 (September 20th), I plan to release short articles containing predictions ahead of each week's slate of games, followed by recap articles that keep track of wins and losses, along with anything particularly notable.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>This started off as taking something interesting I learned in school (data science and applied statistics) and applying it to my greatest passion, college football. A year and a half ago, I made a simple linear regression model comparing expected wins to actual wins based on team talent composites. In the time since then, I've dedicated free time in spurts to this burning interest of mine, culminating in these two logistic regression models. Over 50 hours have gone into the brainstorming, designing, developing, troubleshooting, redesigning and redeveloping, and finally, the documentation of these models. It has been a long road and I could not be more excited to see them in action throughout the upcoming season.</p>
+<!-- /wp:paragraph -->
+<ol class="article-footnotes"><li id="99929c1c-6fe7-4470-8ce4-ac967e2bcb80"><em>I removed all FBS vs. FCS matchups because it is quite difficult to find comprehensive data on FCS schools, much less make it usable for analysis.</em> <a class="footnote-back" href="#99929c1c-6fe7-4470-8ce4-ac967e2bcb80-link" aria-label="Return to footnote reference">↩</a></li><li id="5d6856d3-6396-4e8f-b1d4-8ee3a018d526"><em>I'm planning on creating a model for neutral site games at some point in the future. This would be especially useful for predicting the College Football Playoff.</em> <a class="footnote-back" href="#5d6856d3-6396-4e8f-b1d4-8ee3a018d526-link" aria-label="Return to footnote reference">↩</a></li><li id="62adf91e-6ba9-4dcd-ae07-19ff80e5e631"><em>This is one of the most significant constraints of my model, and is touched on in a section below.</em> <a class="footnote-back" href="#62adf91e-6ba9-4dcd-ae07-19ff80e5e631-link" aria-label="Return to footnote reference">↩</a></li><li id="a491e98d-bc21-4522-a4ac-3519c58d9c0e"><em>Surprisingly, things like completion percentage and yards per attempt aren't included in the database cfbfastR pulls from (<a href="https://collegefootballdata.com/">CFBD</a>), or the developers of cfbfastR decided not to include these statistics in their functions. Either way, the necessary statistics to calculate these are included.</em> <a class="footnote-back" href="#a491e98d-bc21-4522-a4ac-3519c58d9c0e-link" aria-label="Return to footnote reference">↩</a></li><li id="268731d7-beb5-4b31-8ad0-bde2a9ffb5ae"><em>The actual math behind how stepwise regression works is beyond my understanding, but more information can be found <a href="https://www.statology.org/stepwise-regression-r/">here</a>.</em> <a class="footnote-back" href="#268731d7-beb5-4b31-8ad0-bde2a9ffb5ae-link" aria-label="Return to footnote reference">↩</a></li><li id="bf4efa5c-2781-4cf2-8af1-df603fbdcb53"><em>I considered using the same variables for continuity, but felt this would undermine the value in using a stepwise model in the first place. To reiterate, the first model is just to give me an idea of how accurate the stepwise model may be; it holds no real value moving forward.</em> <a class="footnote-back" href="#bf4efa5c-2781-4cf2-8af1-df603fbdcb53-link" aria-label="Return to footnote reference">↩</a></li><li id="c7bb3958-55b2-4bab-96f1-f661081fe950"><em>Consider the MLB and NBA playoffs that utilize best-of series formats. Very, very rarely does the "lesser" team win, because these teams are given 5 to 7 games to prove themselves, eliminating much of the randomness that we see in a tournament like the NCAA's March Madness.</em> <a class="footnote-back" href="#c7bb3958-55b2-4bab-96f1-f661081fe950-link" aria-label="Return to footnote reference">↩</a></li><li id="7e5e8a2d-3085-4fc8-b60c-d46b000db8ba"><em>For nail-biter games, it's actually helpful that the model uses season-end data, as we're able to objectively observe which games played out much closer than expected, based on each team's <strong>overall quality</strong>.</em> <a class="footnote-back" href="#7e5e8a2d-3085-4fc8-b60c-d46b000db8ba-link" aria-label="Return to footnote reference">↩</a></li><li id="25cf884c-3bdf-4977-a863-b02ea6744cf4"><em>It is frankly absurd that a turnover-on-downs isn't considered a turnover in the box score — it's literally in the name.</em> <a class="footnote-back" href="#25cf884c-3bdf-4977-a863-b02ea6744cf4-link" aria-label="Return to footnote reference">↩</a></li></ol>
+<!-- wp:paragraph -->
+<p></p>
+<!-- /wp:paragraph --><div class="pn"><div>Previous Post<br><a href="../../../01/10/narratives-about-tempo/index.html">Narratives About Tempo</a></div><div>Next Post<br><a href="../../../10/04/updates-to-win-predictions-using-logistic-regression-model/index.html">Updates to Win Predictions using Logistic Regression Model</a></div></div></article><aside><form class="search" action="../../../../search/index.html"><input name="q" aria-label="Search" placeholder="Search..." required></form><section class="recent"><b>RECENT POSTS</b><p><a href="../../../../2026/01/19/playoff-championship-prediction/index.html">Playoff Championship Prediction</a></p><p><a href="../../../../2026/01/08/playoff-semifinals-predictions/index.html">Playoff Semifinals Predictions</a></p><p><a href="../../../12/31/playoff-quarterfinals-predictions/index.html">Playoff Quarterfinals Predictions</a></p><p><a href="../../../12/15/playoff-round-1-bowl-predictions/index.html">Playoff Round 1 &amp; Bowl Predictions</a></p><p><a href="../../../11/13/week-12-predictions/index.html">Week 12 Predictions</a></p></section></aside></main><footer><div class="wrap"><a class="brand" href="../../../../index.html">Football through Data</a><hr><div class="foot"><section><h3>ABOUT</h3><small>Exploring the intersection of my passions for college football and data analytics.</small></section><section><h3>CONTACT INFORMATION</h3><a href="https://linkedin.com/in/sean-nl-tran">▣ LinkedIn</a><br><a href="mailto:seantran6@gmail.com">✉ Mail</a></section></div></div></footer></body></html>
