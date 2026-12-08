@@ -1,0 +1,1 @@
+Static archive of Football through Data. Enable GitHub Pages from main branch, root folder. Original WordPress XML is intentionally excluded because it contains private metadata. Design reconstructed from screenshots; live theme fonts not included. Search is local; comments and subscriptions are disabled. Review archive-audit.txt before publishing.
